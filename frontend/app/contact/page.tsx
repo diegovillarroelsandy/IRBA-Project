@@ -1,21 +1,25 @@
+import ContactHero from "@/components/contact/ContactHero";
+import ContactCards from "@/components/contact/ContactCards";
+import ContactForm from "@/components/contact/ContactForm";
+import ContactMap from "@/components/contact/ContactMap";
+import ContactFAQ from "@/components/contact/ContactFAQ";
+import ContactCTA from "@/components/contact/ContactCTA";
+
 export default function ContactPage() {
   return (
-    <main className="max-w-4xl mx-auto p-6">
-      <h1 className="text-4xl font-bold mb-8">Contacto</h1>
+    <main className="bg-slate-50">
+      <ContactHero />
 
-      <div className="space-y-4">
-        <p>Teléfono: +591 XXXXXXXX</p>
+      <ContactCards />
 
-        <p>Email: contacto@irba.com</p>
+      <section className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 px-6 py-20">
+        <ContactForm />
+        <ContactMap />
+      </section>
 
-        <a
-          href="https://wa.me/591XXXXXXXX"
-          target="_blank"
-          className="inline-block bg-green-500 text-white px-6 py-3 rounded"
-        >
-          Escribir por WhatsApp
-        </a>
-      </div>
+      <ContactFAQ />
+
+      <ContactCTA />
     </main>
   );
 }

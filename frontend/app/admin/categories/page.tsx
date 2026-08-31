@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import type { Category } from "@/types/category";
 import CategoryDialog from "@/components/category/CategoryDialog";
 import { usePagination } from "@/hooks/usePagination";
+import { categorySchema } from "@/validators/category";
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -77,6 +78,14 @@ export default function CategoriesPage() {
   }
   async function createCategory() {
     try {
+      const validation = categorySchema.safeParse({
+        name,
+      });
+
+      if (!validation.success) {
+        toast.error(validation.error.issues[0].message);
+        return;
+      }
       await adminApi.post("/categories", {
         name,
         parentId: parentId ? Number(parentId) : undefined,

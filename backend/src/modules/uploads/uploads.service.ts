@@ -1,7 +1,6 @@
 /// <reference types="multer" />
 import { Injectable, Inject } from '@nestjs/common';
 import { v2 as Cloudinary } from 'cloudinary';
-// Importa el tipo directamente
 @Injectable()
 export class UploadsService {
   constructor(

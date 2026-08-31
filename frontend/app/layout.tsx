@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/NavBar";
-import Footer from "@/components/Footer";
 import { Toaster } from "sonner";
+import Navbar from "@/components/store/NavBar";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -36,7 +35,6 @@ export default function RootLayout({
       <body className={inter.variable}>
         <Navbar />
         {children}
-        <Footer />
 
         <Toaster position="top-right" richColors closeButton />
       </body>

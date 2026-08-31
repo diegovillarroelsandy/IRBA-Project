@@ -24,6 +24,7 @@ import { adminApi } from "@/lib/admin-api";
 import { toast } from "sonner";
 
 import { Product } from "@/types/product";
+import { stockMovementSchema } from "@/validators/stock";
 
 interface StockMovementDialogProps {
   open: boolean;
@@ -46,6 +47,15 @@ export default function StockMovementDialog({
     if (!product) return;
 
     try {
+      const validation = stockMovementSchema.safeParse({
+        quantity: Number(quantity),
+        reason,
+      });
+
+      if (!validation.success) {
+        toast.error(validation.error.issues[0].message);
+        return;
+      }
       await adminApi.post("/stock", {
         productId: product.id,
         type,

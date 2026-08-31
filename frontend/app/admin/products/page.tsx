@@ -10,7 +10,7 @@ import { Category } from "@/types/category";
 import { useDebounce } from "@/hooks/useDebounce";
 import DataTable, { DataTableColumn } from "@/components/common/DataTable";
 import ConfirmDialog from "@/components/common/ConfirmDialog";
-import { Pencil, Trash2, PackagePlus } from "lucide-react";
+import { Pencil, Trash2, PackagePlus, Settings2 } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -21,7 +21,8 @@ import { Badge } from "@/components/ui/badge";
 import { DataTableFilters } from "@/components/common/DataTable";
 import { usePagination } from "@/hooks/usePagination";
 import StockMovementDialog from "@/components/stock/StockMovementDialog";
-
+import { productSchema } from "@/validators/product";
+import { useRouter } from "next/navigation";
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -154,7 +155,23 @@ export default function AdminProductsPage() {
 
             <TooltipContent>Editar producto</TooltipContent>
           </Tooltip>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() =>
+                    router.push(`/admin/products/${product.id}/configurations`)
+                  }
+                >
+                  <Settings2 className="h-4 w-4" />
+                </Button>
+              }
+            />
 
+            <TooltipContent>Configurar </TooltipContent>
+          </Tooltip>
           <Tooltip>
             <TooltipTrigger
               render={
@@ -230,7 +247,7 @@ export default function AdminProductsPage() {
       console.error(error);
     }
   }, []);
-
+  const router = useRouter();
   async function uploadImage() {
     if (!file) return "";
 
@@ -267,9 +284,23 @@ export default function AdminProductsPage() {
 
     setIsModalOpen(true);
   }
-
+  function validateProduct() {
+    return productSchema.safeParse({
+      name,
+      description,
+      price: Number(price),
+      categoryId: Number(categoryId),
+      stock: Number(stock),
+    });
+  }
   async function createProduct() {
     try {
+      const validation = validateProduct();
+
+      if (!validation.success) {
+        toast.error(validation.error.issues[0].message);
+        return;
+      }
       setUploading(true);
 
       const imageUrl = await uploadImage();
@@ -303,7 +334,12 @@ export default function AdminProductsPage() {
 
   async function updateProduct() {
     if (!editingProduct) return;
+    const validation = validateProduct();
 
+    if (!validation.success) {
+      toast.error(validation.error.issues[0].message);
+      return;
+    }
     try {
       await adminApi.patch(`/products/${editingProduct.id}`, {
         name,

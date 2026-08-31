@@ -20,4 +20,28 @@ export const showroomItems = [
     image: "/previews/mueble3.png",
     model: "/models/mueble3.glb",
   },
+  {
+    id: 4,
+    name: "Archivador metálico",
+    description:
+      "Archivador metálico de alta resistencia con amplio espacio para almacenamiento de documentos.",
+    image: "/previews/mueble4.png",
+    model: "/models/mueble4.glb",
+  },
+  {
+    id: 5,
+    name: "Estantería industrial",
+    description:
+      "Estantería metálica diseñada para soportar cargas pesadas, ideal para oficinas y almacenes.",
+    image: "/previews/mueble5.png",
+    model: "/models/mueble5.glb",
+  },
+  {
+    id: 6,
+    name: "Escritorio ejecutivo",
+    description:
+      "Escritorio metálico con diseño moderno, superficie amplia y estructura reforzada para uso diario.",
+    image: "/previews/mueble6.png",
+    model: "/models/mueble6.glb",
+  },
 ];

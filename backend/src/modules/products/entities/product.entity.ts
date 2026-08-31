@@ -1,6 +1,14 @@
-import { Entity, Column, PrimaryGeneratedColumn, ManyToOne } from 'typeorm';
+import {
+  Entity,
+  Column,
+  PrimaryGeneratedColumn,
+  ManyToOne,
+  OneToMany,
+} from 'typeorm';
 import { Category } from '../../categories/entity/category.entity';
-
+import { ProductColor } from './product-color.entity';
+import { ProductConfiguration } from './product-configuration.entity';
+import { ProductOption } from './product-option.entity';
 @Entity('products')
 export class Product {
   @PrimaryGeneratedColumn()
@@ -29,4 +37,23 @@ export class Product {
 
   @ManyToOne(() => Category, { nullable: true })
   category!: Category;
+
+  @OneToMany(() => ProductColor, (color) => color.product, {
+    cascade: true,
+  })
+  colors!: ProductColor[];
+
+  @OneToMany(
+    () => ProductConfiguration,
+    (configuration) => configuration.product,
+    {
+      cascade: true,
+    },
+  )
+  configurations!: ProductConfiguration[];
+
+  @OneToMany(() => ProductOption, (option) => option.product, {
+    cascade: true,
+  })
+  options!: ProductOption[];
 }
