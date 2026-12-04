@@ -11,6 +11,7 @@ import { CustomersModule } from './modules/customers/customers.module';
 import { OrdersModule } from './modules/orders/orders.module';
 import { StoreModule } from './modules/store/store.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
+import { SettingsModule } from './modules/settings/settings.module';
 
 @Module({
   imports: [
@@ -49,6 +50,8 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
     StoreModule,
 
     DashboardModule,
+
+    SettingsModule,
   ],
 })
 export class AppModule {}

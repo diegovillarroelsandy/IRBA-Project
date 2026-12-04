@@ -32,6 +32,10 @@ export class Product {
   @Column({ type: 'boolean', default: false })
   isOnSale!: boolean;
 
+  // Porcentaje de descuento (0-90). Se aplica solo si isOnSale es true.
+  @Column({ type: 'int', default: 0 })
+  discountPercent!: number;
+
   @Column({ type: 'varchar', nullable: true })
   imageUrl!: string;
 

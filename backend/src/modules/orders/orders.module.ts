@@ -10,14 +10,17 @@ import { OrderItem } from './entities/order-item.entity';
 import { Product } from 'src/modules/products/entities/product.entity';
 import { Customer } from 'src/modules/customers/entity/customer.entity';
 import { StockMovement } from 'src/modules/stock/entities/stock-movement.entity';
-
+import { ProductConfiguration } from '../products/entities/product-configuration.entity';
+import { ProductColor } from '../products/entities/product-color.entity';
 @Module({
   imports: [
     TypeOrmModule.forFeature([
       Order,
       OrderItem,
-      Product,
       Customer,
+      Product,
+      ProductColor,
+      ProductConfiguration,
       StockMovement,
     ]),
   ],

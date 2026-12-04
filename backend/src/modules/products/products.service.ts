@@ -19,6 +19,7 @@ import { ProductColor } from './entities/product-color.entity';
 import { ProductColorImage } from './entities/product-color-image.entity';
 import { CreateProductColorDto } from './dto/create-product-color.dto';
 import { UpdateProductConfigurationDto } from './dto/update-product-configuration.dto';
+import { getCategoryWithDescendantIds } from '../categories/category-tree.util';
 @Injectable()
 export class ProductsService {
   constructor(
@@ -46,14 +47,22 @@ export class ProductsService {
   ) {}
 
   async create(dto: CreateProductDto) {
-    const category = await this.categoryRepo.findOneBy({
-      id: dto.categoryId,
-    });
+    // Ojo: findOneBy({ id: undefined }) devolvería la primera categoría,
+    // por eso solo se busca cuando viene un id.
+    let category: Category | null = null;
 
-    if (!category) {
-      throw new NotFoundException('Category not found');
+    if (dto.categoryId) {
+      category = await this.categoryRepo.findOneBy({ id: dto.categoryId });
+
+      if (!category) {
+        throw new NotFoundException('Category not found');
+      }
     }
-    const product = this.productRepository.create({ ...dto, category });
+
+    const product = this.productRepository.create({
+      ...dto,
+      category: category ?? undefined,
+    });
     return this.productRepository.save(product);
   }
 
@@ -87,6 +96,7 @@ export class ProductsService {
       imageUrl: dto.imageUrl ?? product.imageUrl,
       isFeatured: dto.isFeatured ?? product.isFeatured,
       isOnSale: dto.isOnSale ?? product.isOnSale,
+      discountPercent: dto.discountPercent ?? product.discountPercent,
     });
 
     return this.productRepository.save(product);
@@ -109,23 +119,33 @@ export class ProductsService {
       );
     }
 
-    if (filters.featured === 'true') {
-      query.andWhere('product.isFeatured = true');
+    // 'true' filtra los marcados y 'false' los no marcados.
+    if (filters.featured === 'true' || filters.featured === 'false') {
+      query.andWhere('product.isFeatured = :featured', {
+        featured: filters.featured === 'true',
+      });
     }
 
-    if (filters.onSale === 'true') {
-      query.andWhere('product.isOnSale = true');
+    if (filters.onSale === 'true' || filters.onSale === 'false') {
+      query.andWhere('product.isOnSale = :onSale', {
+        onSale: filters.onSale === 'true',
+      });
     }
 
     if (filters.category) {
-      query.andWhere('category.id = :categoryId', {
-        categoryId: Number(filters.category),
-      });
+      const categoryIds = await getCategoryWithDescendantIds(
+        this.categoryRepo,
+        Number(filters.category),
+      );
+
+      query.andWhere('category.id IN (:...categoryIds)', { categoryIds });
     }
 
     const page = Number(filters.page) || 1;
     const limit = Number(filters.limit) || 10;
 
+    // Orden estable: sin él, la paginación puede repetir u omitir productos.
+    query.orderBy('product.id', 'DESC');
     query.skip((page - 1) * limit).take(limit);
     const [data, total] = await query.getManyAndCount();
 
