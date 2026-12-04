@@ -1,17 +1,28 @@
-export default function ContactCTA() {
-  return (
-    <section className="py-24">
-      <div className="max-w-5xl mx-auto bg-blue-600 rounded-3xl text-center text-white px-10 py-20">
-        <h2 className="text-4xl font-black">¿Listo para comenzar?</h2>
+import { storeGet } from "@/lib/store-api";
+import { whatsappLink } from "@/lib/format";
+import type { StoreSettings } from "@/types/settings";
+export default async function ContactCTA() {
+  const settings = await storeGet<StoreSettings | null>("/settings", null);
+  const href =
+    whatsappLink(settings?.whatsappNumber, settings?.whatsappMessage) ??
+    "/contact#formulario";
 
-        <p className="mt-6 text-lg opacity-90">
+  return (
+    <section className="px-4 py-20 sm:px-6 lg:py-24">
+      <div className="mx-auto max-w-5xl rounded-[2rem] bg-gray-950 px-6 py-16 text-center text-white sm:px-10 lg:py-20">
+        <h2 className="text-3xl font-black tracking-tight sm:text-4xl">
+          ¿Listo para comenzar?
+        </h2>
+
+        <p className="mt-4 text-lg text-gray-400">
           Nuestro equipo está preparado para ayudarte.
         </p>
 
         <a
-          href="https://wa.me/59170000000"
+          href={href}
           target="_blank"
-          className="inline-block mt-10 bg-white text-blue-700 px-8 py-4 rounded-xl font-semibold hover:scale-105 transition"
+          rel="noopener noreferrer"
+          className="mt-10 inline-flex rounded-full bg-white px-8 py-4 text-sm font-semibold text-gray-950 transition hover:bg-gray-100"
         >
           Solicitar cotización
         </a>

@@ -1,4 +1,12 @@
-import { IsString, IsNumber, IsOptional, IsBoolean } from 'class-validator';
+import {
+  IsString,
+  IsNumber,
+  IsOptional,
+  IsBoolean,
+  IsInt,
+  Min,
+  Max,
+} from 'class-validator';
 
 export class CreateProductDto {
   @IsString()
@@ -24,9 +32,16 @@ export class CreateProductDto {
   isOnSale?: boolean;
 
   @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(90)
+  discountPercent?: number;
+
+  @IsOptional()
   @IsString()
   imageUrl?: string;
 
+  @IsOptional()
   @IsNumber()
   categoryId?: number;
 }

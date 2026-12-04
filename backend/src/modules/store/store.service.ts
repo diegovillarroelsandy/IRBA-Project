@@ -7,6 +7,8 @@ import { Product } from 'src/modules/products/entities/product.entity';
 import { Category } from 'src/modules/categories/entity/category.entity';
 import { StoreProductsFilterDto } from './dto/store-products-filter.dto';
 
+import { applyDiscount, getDiscountPercent } from '../products/pricing.util';
+import { getCategoryWithDescendantIds } from '../categories/category-tree.util';
 @Injectable()
 export class StoreService {
   constructor(
@@ -54,18 +56,26 @@ export class StoreService {
       });
     }
 
-    if (filters.featured === 'true') {
-      query.andWhere('product.isFeatured = true');
+    // 'true' filtra los marcados y 'false' los no marcados.
+    if (filters.featured === 'true' || filters.featured === 'false') {
+      query.andWhere('product.isFeatured = :featured', {
+        featured: filters.featured === 'true',
+      });
     }
 
-    if (filters.onSale === 'true') {
-      query.andWhere('product.isOnSale = true');
+    if (filters.onSale === 'true' || filters.onSale === 'false') {
+      query.andWhere('product.isOnSale = :onSale', {
+        onSale: filters.onSale === 'true',
+      });
     }
 
     if (filters.category) {
-      query.andWhere('category.id = :categoryId', {
-        categoryId: Number(filters.category),
-      });
+      const categoryIds = await getCategoryWithDescendantIds(
+        this.categoryRepo,
+        Number(filters.category),
+      );
+
+      query.andWhere('category.id IN (:...categoryIds)', { categoryIds });
     }
 
     const page = Number(filters.page) || 1;
@@ -135,11 +145,15 @@ export class StoreService {
     });
   }
   private mapProduct(product: Product) {
+    const discountPercent = getDiscountPercent(product);
+
     return {
       id: product.id,
       name: product.name,
       description: product.description,
       price: Number(product.price),
+      discountPercent,
+      finalPrice: applyDiscount(Number(product.price), discountPercent),
       stock: product.stock,
       isFeatured: product.isFeatured,
       isOnSale: product.isOnSale,

@@ -34,16 +34,64 @@ export default function DashboardPage() {
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(
     null,
   );
-  const loadDashboard = useCallback(async () => {
-    const { data } = await adminApi.get("/dashboard");
-    setDashboardData(data);
-  }, []);
+  const [loadError, setLoadError] = useState(false);
+
+  const fetchDashboard = useCallback(
+    () =>
+      adminApi
+        .get<DashboardData>("/dashboard")
+        .then(({ data }) => setDashboardData(data))
+        .catch((error) => {
+          console.error("Error cargando el dashboard:", error);
+          setLoadError(true);
+        }),
+    [],
+  );
+
   useEffect(() => {
-    loadDashboard();
-  }, [loadDashboard]);
+    fetchDashboard();
+  }, [fetchDashboard]);
+
+  if (loadError) {
+    return (
+      <main className="mx-auto max-w-7xl p-6">
+        <div className="rounded-xl border border-gray-200 bg-white p-10 text-center">
+          <p className="font-semibold text-gray-950">
+            No se pudo cargar el dashboard
+          </p>
+          <p className="mt-1 text-sm text-gray-500">
+            Verifica que el servidor esté disponible e inténtalo de nuevo.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setLoadError(false);
+              fetchDashboard();
+            }}
+            className="mt-6 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-800"
+          >
+            Reintentar
+          </button>
+        </div>
+      </main>
+    );
+  }
 
   if (!dashboardData) {
-    return <main className="max-w-7xl mx-auto p-6">Cargando dashboard...</main>;
+    return (
+      <main className="mx-auto max-w-7xl space-y-6 p-6">
+        <div className="h-10 w-56 animate-pulse rounded-lg bg-gray-100" />
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <div
+              key={index}
+              className="h-32 animate-pulse rounded-xl bg-gray-100"
+            />
+          ))}
+        </div>
+        <div className="h-80 animate-pulse rounded-xl bg-gray-100" />
+      </main>
+    );
   }
 
   return (

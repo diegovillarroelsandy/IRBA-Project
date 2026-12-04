@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   Select,
@@ -14,17 +14,22 @@ import type {
   ProductConfiguration,
   ProductOption,
 } from "@/types/product-configuration";
+import PriceTag from "@/components/store/PriceTag";
 
 interface ProductConfiguratorProps {
   options: ProductOption[];
   configurations: ProductConfiguration[];
   basePrice: number;
+  discountPercent?: number;
+  onConfigurationChange?: (configuration: ProductConfiguration | null) => void;
 }
 
 export default function ProductConfigurator({
   options,
   configurations,
   basePrice,
+  discountPercent = 0,
+  onConfigurationChange,
 }: ProductConfiguratorProps) {
   const [selectedValues, setSelectedValues] = useState<Record<number, number>>(
     {},
@@ -84,6 +89,9 @@ export default function ProductConfigurator({
     );
   }, [selectedValues, configurations, options.length]);
 
+  useEffect(() => {
+    onConfigurationChange?.(selectedConfiguration);
+  }, [selectedConfiguration, onConfigurationChange]);
   const handleChange = (optionId: number, valueId: string) => {
     const newValueId = Number(valueId);
 
@@ -176,12 +184,12 @@ export default function ProductConfigurator({
       <div className="border-t pt-6">
         <p className="text-sm text-gray-500">Precio</p>
 
-        <p className="mt-1 text-3xl font-bold">
-          Bs{" "}
-          {selectedConfiguration
-            ? Number(selectedConfiguration.price).toFixed(2)
-            : Number(basePrice).toFixed(2)}
-        </p>
+        <div className="mt-1">
+          <PriceTag
+            price={selectedConfiguration?.price ?? basePrice}
+            discountPercent={discountPercent}
+          />
+        </div>
 
         {Object.keys(selectedValues).length === options.length &&
           !selectedConfiguration && (

@@ -17,5 +17,11 @@ export interface Product {
 
   isOnSale: boolean;
 
+  /** Descuento vigente (0 si no está en oferta). Lo calcula la API de la tienda. */
+  discountPercent?: number;
+
+  /** Precio con descuento aplicado. */
+  finalPrice?: number;
+
   category: Category;
 }

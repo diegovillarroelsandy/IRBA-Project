@@ -45,6 +45,9 @@ interface ProductDialogProps {
   isOnSale: boolean;
   setIsOnSale: (value: boolean) => void;
 
+  discountPercent: string;
+  setDiscountPercent: (value: string) => void;
+
   setFile: (file: File | null) => void;
 
   uploading: boolean;
@@ -81,6 +84,9 @@ export default function ProductDialog({
 
   isOnSale,
   setIsOnSale,
+
+  discountPercent,
+  setDiscountPercent,
 
   setFile,
 
@@ -168,6 +174,46 @@ export default function ProductDialog({
               Oferta
             </label>
           </div>
+
+          {isOnSale && (
+            <div className="rounded-lg border border-red-100 bg-red-50/50 p-3">
+              <label
+                htmlFor="product-discount"
+                className="mb-1.5 block text-sm font-medium text-gray-800"
+              >
+                Descuento (%)
+              </label>
+              <div className="flex items-center gap-3">
+                <Input
+                  id="product-discount"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  max={90}
+                  step={1}
+                  value={discountPercent}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    if (value === "") return setDiscountPercent("");
+                    const n = Math.trunc(Number(value));
+                    if (Number.isFinite(n)) {
+                      setDiscountPercent(String(Math.min(Math.max(n, 0), 90)));
+                    }
+                  }}
+                  className="w-28 bg-white"
+                />
+                <p className="text-sm text-gray-600">
+                  {Number(discountPercent) > 0 && Number(price) > 0
+                    ? `Precio final: Bs ${(
+                        Math.round(
+                          Number(price) * (100 - Number(discountPercent)),
+                        ) / 100
+                      ).toFixed(2)}`
+                    : "Con 0% se muestra como oferta sin descuento."}
+                </p>
+              </div>
+            </div>
+          )}
 
           <Input
             type="file"
