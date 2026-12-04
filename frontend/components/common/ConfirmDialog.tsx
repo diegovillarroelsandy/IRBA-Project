@@ -19,6 +19,7 @@ interface ConfirmDialogProps {
   cancelText?: string;
   onConfirm: () => void;
   onCancel: () => void;
+  destructive?: boolean;
 }
 
 export default function ConfirmDialog({
@@ -29,6 +30,7 @@ export default function ConfirmDialog({
   cancelText = "Cancelar",
   onConfirm,
   onCancel,
+  destructive = true,
 }: ConfirmDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={(value) => !value && onCancel()}>
@@ -44,7 +46,11 @@ export default function ConfirmDialog({
 
           <AlertDialogAction
             onClick={onConfirm}
-            className="bg-red-600 hover:bg-red-700"
+            className={
+              destructive
+                ? "bg-red-600 hover:bg-red-700"
+                : "bg-gray-900 hover:bg-gray-800"
+            }
           >
             {confirmText}
           </AlertDialogAction>

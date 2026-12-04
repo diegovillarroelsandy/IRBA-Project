@@ -1,36 +1,46 @@
-import Navbar from "@/components/store/NavBar";
 import Hero from "@/components/store/Hero";
 import Features from "@/components/store/Features";
-import FeaturedProducts from "@/components/store/FeaturedProducts";
-import OfferProducts from "@/components/store/OfferProducts";
+import ProductSection from "@/components/store/ProductSection";
 import CTA from "@/components/store/CTA";
-import Footer from "@/components/store/Footer";
-import { Product } from "@/types/product";
+import { storeGet } from "@/lib/store-api";
+import type { Product } from "@/types/product";
 
-async function getHomeData() {
-  const res = await fetch("http://localhost:3000/store/home", {
-    cache: "no-store",
-  });
-
-  return res.json();
+interface HomeData {
+  featured: Product[];
+  offers: Product[];
 }
 
 export default async function Home() {
-  const data = await getHomeData();
+  const data = await storeGet<HomeData>("/store/home", {
+    featured: [],
+    offers: [],
+  });
 
   return (
-    <main className="min-h-screen bg-white">
+    <main className="bg-white">
       <Hero />
 
       <Features />
 
-      <FeaturedProducts products={data.featured as Product[]} />
+      <ProductSection
+        eyebrow="Selección IRBA"
+        title="Productos destacados"
+        description="Los muebles preferidos por nuestros clientes."
+        products={data.featured}
+        href="/catalog"
+        linkLabel="Ver catálogo completo"
+      />
 
       <CTA />
 
-      <OfferProducts products={data.offers as Product[]} />
-
-      <Footer />
+      <ProductSection
+        eyebrow="Precios especiales"
+        title="Productos en oferta"
+        description="Aprovecha nuestros descuentos por tiempo limitado."
+        products={data.offers}
+        href="/offers"
+        linkLabel="Ver todas las ofertas"
+      />
     </main>
   );
 }

@@ -1,25 +1,32 @@
-import ProductCard from "@/components/store/ProductCard";
+import type { Metadata } from "next";
+import PageHeader from "@/components/store/PageHeader";
+import ProductGrid from "@/components/store/ProductGrid";
+import { storeGet } from "@/lib/store-api";
+import type { Product } from "@/types/product";
 
-async function getOffers() {
-  const res = await fetch("http://localhost:3000/store/offers", {
-    cache: "no-store",
-  });
-
-  return res.json();
-}
+export const metadata: Metadata = {
+  title: "Ofertas",
+  description: "Muebles metálicos IRBA con descuento por tiempo limitado.",
+};
 
 export default async function OffersPage() {
-  const products = await getOffers();
+  const products = await storeGet<Product[]>("/store/offers", []);
 
   return (
-    <main className="max-w-7xl mx-auto p-6">
-      <h1 className="text-4xl font-bold mb-8">Ofertas</h1>
+    <main className="bg-white">
+      <PageHeader
+        eyebrow="Precios especiales"
+        title="Ofertas"
+        description="Productos con descuento por tiempo limitado."
+      />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        {products.map((product: any) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </div>
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
+        <ProductGrid
+          products={products}
+          emptyTitle="No hay ofertas activas"
+          emptyDescription="Vuelve pronto o revisa nuestro catálogo completo."
+        />
+      </section>
     </main>
   );
 }

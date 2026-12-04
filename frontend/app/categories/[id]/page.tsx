@@ -1,15 +1,9 @@
-import ProductCard from "@/components/store/ProductCard";
+import Link from "next/link";
 
-async function getProductsByCategory(id: string) {
-  const res = await fetch(
-    `http://localhost:3000/store/products?category=${id}`,
-    {
-      cache: "no-store",
-    },
-  );
-
-  return res.json();
-}
+import PageHeader from "@/components/store/PageHeader";
+import ProductGrid from "@/components/store/ProductGrid";
+import { storeGet } from "@/lib/store-api";
+import type { Product } from "@/types/product";
 
 export default async function CategoryPage({
   params,
@@ -18,17 +12,32 @@ export default async function CategoryPage({
 }) {
   const { id } = await params;
 
-  const products = await getProductsByCategory(id);
+  const products = await storeGet<{ data: Product[] }>(
+    `/store/products?category=${encodeURIComponent(id)}`,
+    { data: [] },
+  );
+
+  const categoryName = products.data[0]?.category?.name ?? "Categoría";
 
   return (
-    <main className="max-w-7xl mx-auto p-6">
-      <h1 className="text-4xl font-bold mb-8">Categoría</h1>
+    <main className="bg-white">
+      <PageHeader eyebrow="Categoría" title={categoryName} />
 
-      <div className="grid md:grid-cols-3 lg:grid-cols-4 gap-6">
-        {products.data.map((product: any) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </div>
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
+        <Link
+          href="/categories"
+          className="mb-8 inline-flex items-center gap-2 text-sm text-gray-500 transition hover:text-gray-950"
+        >
+          <span aria-hidden="true">←</span>
+          Todas las categorías
+        </Link>
+
+        <ProductGrid
+          products={products.data}
+          emptyTitle="Sin productos en esta categoría"
+          emptyDescription="Explora otras categorías o nuestro catálogo completo."
+        />
+      </section>
     </main>
   );
 }

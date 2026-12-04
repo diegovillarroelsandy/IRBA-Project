@@ -1,155 +1,80 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+
+import { formatPrice } from "@/lib/format";
+import type { Product } from "@/types/product";
 
 type Props = {
-  product: any;
+  product: Product;
 };
 
 export default function ProductCard({ product }: Props) {
-  return (
-    <Link href={`/products/${product.id}`} className="group">
-      <article
-        className="
-          overflow-hidden
-          rounded-xl
-          border
-          bg-white
-          shadow-sm
-          transition-all
-          duration-300
-          hover:-translate-y-1
-          hover:shadow-xl
-        "
-      >
-        {/* Imagen */}
+  const soldOut = product.stock <= 0;
+  const discount = product.discountPercent ?? 0;
+  const finalPrice = product.finalPrice ?? Number(product.price);
 
-        <div className="relative h-56 overflow-hidden bg-muted">
+  return (
+    <Link href={`/products/${product.id}`} className="group block">
+      <article>
+        <div className="relative aspect-square overflow-hidden rounded-2xl bg-gray-100">
           {product.imageUrl ? (
             <Image
               src={product.imageUrl}
               alt={product.name}
               fill
-              className="
-                object-cover
-                transition-transform
-                duration-500
-                group-hover:scale-105
-              "
+              sizes="(min-width: 1024px) 25vw, 50vw"
+              className={`object-contain p-6 mix-blend-multiply transition-transform duration-500 group-hover:scale-105 ${
+                soldOut ? "opacity-50" : ""
+              }`}
             />
           ) : (
-            <div
-              className="
-              flex
-              h-full
-              items-center
-              justify-center
-              text-muted-foreground
-            "
-            >
+            <div className="flex h-full items-center justify-center text-sm text-gray-400">
               Sin imagen
             </div>
           )}
 
-          {/* Badges */}
-
-          <div
-            className="
-            absolute
-            left-3
-            top-3
-            flex
-            gap-2
-          "
-          >
+          <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+            {product.isOnSale && (
+              <span className="rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
+                {discount > 0 ? `-${discount}%` : "Oferta"}
+              </span>
+            )}
             {product.isFeatured && (
-              <span
-                className="
-                  rounded-full
-                  bg-blue-600
-                  px-3
-                  py-1
-                  text-xs
-                  font-medium
-                  text-white
-                "
-              >
+              <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-gray-950 shadow-sm">
                 Destacado
               </span>
             )}
-
-            {product.isOnSale && (
-              <span
-                className="
-                  rounded-full
-                  bg-red-600
-                  px-3
-                  py-1
-                  text-xs
-                  font-medium
-                  text-white
-                "
-              >
-                Oferta
+            {soldOut && (
+              <span className="rounded-full bg-gray-950 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
+                Agotado
               </span>
             )}
           </div>
         </div>
 
-        {/* Información */}
-
-        <div className="space-y-3 p-5">
-          <div>
-            <h2
-              className="
-                line-clamp-1
-                text-lg
-                font-semibold
-                transition-colors
-                group-hover:text-primary
-              "
-            >
-              {product.name}
-            </h2>
-
-            {product.category && (
-              <p className="mt-1 text-sm text-muted-foreground">
-                {product.category.name}
-              </p>
-            )}
-          </div>
-
-          <div className="flex items-center justify-between">
-            <p
-              className="
-              text-xl
-              font-bold
-            "
-            >
-              Bs {product.price}
+        <div className="mt-4 px-0.5">
+          {product.category && (
+            <p className="text-xs font-medium uppercase tracking-[0.14em] text-gray-500">
+              {product.category.name}
             </p>
+          )}
 
+          <h2 className="mt-1 line-clamp-1 font-semibold text-gray-950 underline-offset-4 group-hover:underline">
+            {product.name}
+          </h2>
+
+          <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 text-sm">
             <span
-              className="
-                flex
-                items-center
-                gap-1
-                text-sm
-                font-medium
-                text-primary
-              "
+              className={`font-semibold ${discount > 0 ? "text-red-600" : "text-gray-700"}`}
             >
-              Ver
-              <ArrowRight
-                className="
-                  h-4
-                  w-4
-                  transition-transform
-                  group-hover:translate-x-1
-                "
-              />
+              {formatPrice(finalPrice)}
             </span>
-          </div>
+            {discount > 0 && (
+              <span className="text-xs text-gray-400 line-through">
+                {formatPrice(product.price)}
+              </span>
+            )}
+          </p>
         </div>
       </article>
     </Link>

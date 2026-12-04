@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { adminApi } from "@/lib/admin-api";
 import { toast } from "sonner";
 import ProductDialog from "@/components/product/ProductDialog";
@@ -34,6 +34,7 @@ export default function AdminProductsPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [isFeatured, setIsFeatured] = useState(false);
   const [isOnSale, setIsOnSale] = useState(false);
+  const [discountPercent, setDiscountPercent] = useState("0");
   const [categoryId, setCategoryId] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -129,7 +130,11 @@ export default function AdminProductsPage() {
       header: "Oferta",
       render: (product) =>
         product.isOnSale ? (
-          <Badge variant="destructive">Oferta</Badge>
+          <Badge variant="destructive">
+            {product.discountPercent
+              ? `Oferta -${product.discountPercent}%`
+              : "Oferta"}
+          </Badge>
         ) : (
           <Badge variant="secondary">No</Badge>
         ),
@@ -212,7 +217,13 @@ export default function AdminProductsPage() {
       ),
     },
   ];
+  // Cada petición recibe un número; solo se aplica la respuesta más reciente
+  // para que una respuesta lenta no pise el resultado del filtro actual.
+  const requestIdRef = useRef(0);
+
   const loadProducts = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
+
     try {
       setLoading(true);
       const { data } = await adminApi.get<PaginatedResponse<Product>>(
@@ -221,7 +232,7 @@ export default function AdminProductsPage() {
           params: {
             page,
             limit: pageSize,
-            search,
+            search: debouncedSearch.trim() || undefined,
             featured: featuredFilter === "all" ? undefined : featuredFilter,
             onSale: onSaleFilter === "all" ? undefined : onSaleFilter,
             category: selectedCategory === "all" ? undefined : selectedCategory,
@@ -229,18 +240,30 @@ export default function AdminProductsPage() {
         },
       );
 
+      if (requestId !== requestIdRef.current) return;
+
       setProducts(data.data);
       setTotal(data.total);
       setTotalPages(data.totalPages);
     } catch (error) {
-      console.error(error);
+      if (requestId === requestIdRef.current) console.error(error);
     } finally {
-      setLoading(false);
+      if (requestId === requestIdRef.current) setLoading(false);
     }
-  }, [page, pageSize, search, selectedCategory, featuredFilter, onSaleFilter]);
+  }, [
+    page,
+    pageSize,
+    debouncedSearch,
+    selectedCategory,
+    featuredFilter,
+    onSaleFilter,
+  ]);
   const loadCategories = useCallback(async () => {
     try {
-      const { data } = await adminApi.get("/categories");
+      // Todas las categorías para el filtro (el endpoint pagina de a 10).
+      const { data } = await adminApi.get("/categories", {
+        params: { page: 1, limit: 500 },
+      });
 
       setCategories(data.data);
     } catch (error) {
@@ -281,6 +304,7 @@ export default function AdminProductsPage() {
     setIsFeatured(product.isFeatured);
 
     setIsOnSale(product.isOnSale);
+    setDiscountPercent(String(product.discountPercent ?? 0));
 
     setIsModalOpen(true);
   }
@@ -312,6 +336,7 @@ export default function AdminProductsPage() {
         imageUrl,
         isFeatured,
         isOnSale,
+        discountPercent: isOnSale ? Number(discountPercent) || 0 : 0,
         categoryId: Number(categoryId),
       });
       setEditingProduct(null);
@@ -325,6 +350,8 @@ export default function AdminProductsPage() {
       setCategoryId("");
       setIsFeatured(false);
       setIsOnSale(false);
+      setDiscountPercent("0");
+      setDiscountPercent("0");
       setUploading(false);
       await loadProducts();
     } catch (error) {
@@ -350,6 +377,7 @@ export default function AdminProductsPage() {
         categoryId: Number(categoryId),
         isFeatured,
         isOnSale,
+        discountPercent: isOnSale ? Number(discountPercent) || 0 : 0,
       });
 
       setIsModalOpen(false);
@@ -391,6 +419,7 @@ export default function AdminProductsPage() {
 
     setIsFeatured(false);
     setIsOnSale(false);
+    setDiscountPercent("0");
 
     setFile(null);
 
@@ -407,8 +436,11 @@ export default function AdminProductsPage() {
   ]);
   useEffect(() => {
     loadProducts();
+  }, [loadProducts]);
+
+  useEffect(() => {
     loadCategories();
-  }, [loadProducts, loadCategories]);
+  }, [loadCategories]);
 
   return (
     <main className="max-w-7xl mx-auto p-6">
@@ -471,6 +503,8 @@ export default function AdminProductsPage() {
         setIsFeatured={setIsFeatured}
         isOnSale={isOnSale}
         setIsOnSale={setIsOnSale}
+        discountPercent={discountPercent}
+        setDiscountPercent={setDiscountPercent}
         setFile={setFile}
         uploading={uploading}
         editingProduct={editingProduct}

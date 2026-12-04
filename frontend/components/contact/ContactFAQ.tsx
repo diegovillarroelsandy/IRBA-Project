@@ -15,7 +15,7 @@ export default function ContactFAQ() {
           Preguntas Frecuentes
         </h2>
 
-        <p className="text-center text-slate-500 mb-14">
+        <p className="text-center text-gray-500 mb-14">
           Respondemos las dudas más comunes de nuestros clientes.
         </p>
 
