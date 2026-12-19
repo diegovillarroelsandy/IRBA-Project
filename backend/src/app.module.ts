@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigModule } from '@nestjs/config';
+import { databaseOptions } from './database/database.config';
 import { UsersModule } from './modules/users/users.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { ProductsModule } from './modules/products/products.module';
@@ -18,16 +19,14 @@ import { SettingsModule } from './modules/settings/settings.module';
     ConfigModule.forRoot({ isGlobal: true }),
 
     TypeOrmModule.forRootAsync({
-      inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        type: 'postgres',
-        host: config.get('DB_HOST'),
-        port: +config.get<number>('DB_PORT')!,
-        username: config.get('DB_USERNAME'),
-        password: config.get('DB_PASSWORD'),
-        database: config.get('DB_DATABASE'),
+      useFactory: () => ({
+        ...databaseOptions(),
+        // En la app las entidades se registran solas (autoLoadEntities) y las
+        // migraciones se corren aparte con la CLI, no al arrancar. Así no se
+        // buscan archivos por ruta (en Vercel el código va empaquetado).
+        entities: [],
+        migrations: [],
         autoLoadEntities: true,
-        synchronize: true, // SOLO DEV
       }),
     }),
 
