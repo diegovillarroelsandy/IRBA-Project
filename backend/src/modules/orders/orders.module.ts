@@ -7,9 +7,9 @@ import { OrdersService } from './orders.service';
 import { Order } from './entities/order.entity';
 import { OrderItem } from './entities/order-item.entity';
 
-import { Product } from 'src/modules/products/entities/product.entity';
-import { Customer } from 'src/modules/customers/entity/customer.entity';
-import { StockMovement } from 'src/modules/stock/entities/stock-movement.entity';
+import { Product } from '../products/entities/product.entity';
+import { Customer } from '../customers/entity/customer.entity';
+import { StockMovement } from '../stock/entities/stock-movement.entity';
 import { ProductConfiguration } from '../products/entities/product-configuration.entity';
 import { ProductColor } from '../products/entities/product-color.entity';
 @Module({

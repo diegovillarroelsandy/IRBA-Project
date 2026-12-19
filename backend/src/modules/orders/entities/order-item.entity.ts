@@ -7,9 +7,9 @@ import {
 } from 'typeorm';
 
 import { Order } from './order.entity';
-import { Product } from 'src/modules/products/entities/product.entity';
-import { ProductColor } from 'src/modules/products/entities/product-color.entity';
-import { ProductConfiguration } from 'src/modules/products/entities/product-configuration.entity';
+import { Product } from '../../products/entities/product.entity';
+import { ProductColor } from '../../products/entities/product-color.entity';
+import { ProductConfiguration } from '../../products/entities/product-configuration.entity';
 
 @Entity('order_items')
 export class OrderItem {

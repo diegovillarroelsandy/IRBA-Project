@@ -26,6 +26,12 @@ export default tseslint.config(
   },
   {
     rules: {
+      // Rutas tipo 'src/...' funcionan con `nest start` pero fallan en
+      // producción (Vercel). Usar siempre rutas relativas.
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ group: ['src/*'], message: 'Usa una ruta relativa.' }] },
+      ],
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-floating-promises': 'warn',
       '@typescript-eslint/no-unsafe-argument': 'warn',

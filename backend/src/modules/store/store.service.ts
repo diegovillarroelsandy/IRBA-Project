@@ -3,8 +3,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { Product } from 'src/modules/products/entities/product.entity';
-import { Category } from 'src/modules/categories/entity/category.entity';
+import { Product } from '../products/entities/product.entity';
+import { Category } from '../categories/entity/category.entity';
 import { StoreProductsFilterDto } from './dto/store-products-filter.dto';
 
 import { applyDiscount, getDiscountPercent } from '../products/pricing.util';
