@@ -15,10 +15,10 @@ import { OrdersService } from './orders.service';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { CreateCheckoutDto } from './dto/create-checkout.dto';
 
-import { JwtAuthGuard } from 'src/modules/auth/guards/jwt/jwt.guard';
-import { RolesGuard } from 'src/modules/auth/guards/roles/roles.guard';
-import { Roles } from 'src/modules/auth/decorators/roles.decorator';
-import { Role } from 'src/modules/users/enums/role.enum';
+import { JwtAuthGuard } from '../auth/guards/jwt/jwt.guard';
+import { RolesGuard } from '../auth/guards/roles/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { Role } from '../users/enums/role.enum';
 
 // Además de la validación global, este controlador rechaza campos no
 // declarados: el checkout es público y no debe aceptar datos inesperados.

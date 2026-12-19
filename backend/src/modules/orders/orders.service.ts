@@ -12,19 +12,16 @@ import { CreateOrderItemDto } from './dto/create-order-item.dto';
 import { CreateCheckoutDto } from './dto/create-checkout.dto';
 import { Order, OrderStatus } from './entities/order.entity';
 import { OrderItem } from './entities/order-item.entity';
-import { ProductColor } from 'src/modules/products/entities/product-color.entity';
-import { ProductConfiguration } from 'src/modules/products/entities/product-configuration.entity';
-import { Product } from 'src/modules/products/entities/product.entity';
-import { Customer } from 'src/modules/customers/entity/customer.entity';
-import {
-  applyDiscount,
-  getDiscountPercent,
-} from 'src/modules/products/pricing.util';
+import { ProductColor } from '../products/entities/product-color.entity';
+import { ProductConfiguration } from '../products/entities/product-configuration.entity';
+import { Product } from '../products/entities/product.entity';
+import { Customer } from '../customers/entity/customer.entity';
+import { applyDiscount, getDiscountPercent } from '../products/pricing.util';
 
 import {
   StockMovement,
   MovementType,
-} from 'src/modules/stock/entities/stock-movement.entity';
+} from '../stock/entities/stock-movement.entity';
 
 @Injectable()
 export class OrdersService {
