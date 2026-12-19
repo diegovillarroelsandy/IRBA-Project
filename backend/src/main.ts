@@ -13,10 +13,17 @@ async function bootstrap() {
       transform: true,
     }),
   );
+  // Dominios que pueden usar la API, separados por coma.
+  // Ej: CORS_ORIGIN=https://irba.com.bo,https://www.irba.com.bo
+  const origins = (process.env.CORS_ORIGIN ?? 'http://localhost:3001')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/$/, ''))
+    .filter(Boolean);
+
   app.enableCors({
-    origin: 'http://localhost:3001',
+    origin: origins,
     credentials: true,
   });
   await app.listen(process.env.PORT ?? 3000);
 }
-bootstrap();
+void bootstrap();
