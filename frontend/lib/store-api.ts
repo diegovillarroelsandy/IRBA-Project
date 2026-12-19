@@ -1,3 +1,5 @@
+import { unstable_rethrow } from "next/navigation";
+
 import { API_URL } from "@/lib/format";
 
 /**
@@ -10,6 +12,9 @@ export async function storeGet<T>(path: string, fallback: T): Promise<T> {
     if (!res.ok) return fallback;
     return (await res.json()) as T;
   } catch (error) {
+    // Errores internos de Next (p. ej. al decidir si la página es dinámica)
+    // deben seguir su curso; solo se atrapan los fallos reales del backend.
+    unstable_rethrow(error);
     console.error(`Error cargando ${path}:`, error);
     return fallback;
   }
